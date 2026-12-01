@@ -4,6 +4,15 @@
 
 Zotero PDF 内部链接悬停预览插件。在预览里拖动、缩放或调整窗口大小，也可以把预览固定在当前阅读分屏内，继续滚动正文。
 
+## 上游项目与新增功能
+
+本仓库 Fork 自 jagaldol 的 [Zotero Cite Preview Resizer](https://github.com/jagaldol/zotero-cite-preview-resizer)。在原有弹窗尺寸调整功能上增加了：
+
+- 内容拖动、以指针为中心的独立缩放，以及适应页面和宽度。
+- 可移动的固定预览窗口。固定后拖动工具栏手柄，或用方向键在当前分屏内移动。
+- 图表链接的启发式定位，以及按链接目标记忆缩放、位置和尺寸。
+- 简体中文界面和增强预览设置。
+
 ## 安装
 
 1. 运行 `npm ci` 和 `npm run build`，或直接使用已构建的 `zotero-preview-enhancer-0.1.1.xpi`。

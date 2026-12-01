@@ -4,6 +4,15 @@
 
 Pan, zoom, resize, and pin the previews Zotero shows when you hover over internal PDF links. A pinned preview stays in its split pane while you continue reading.
 
+## Upstream and additions
+
+This repository forks [Zotero Cite Preview Resizer](https://github.com/jagaldol/zotero-cite-preview-resizer) by jagaldol. It extends the original popup resizing with:
+
+- Preview panning, pointer-centered zoom, and fit-to-page and fit-to-width modes.
+- Movable pinned previews with a toolbar grip and arrow-key controls.
+- Figure and table positioning heuristics and saved views per link destination.
+- A Simplified Chinese interface and additional preview settings.
+
 ## Install
 
 1. Run `npm ci` and `npm run build`, or use the built `zotero-preview-enhancer-0.1.1.xpi`.

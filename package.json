@@ -12,7 +12,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/jagaldol/zotero-cite-preview-resizer.git"
+    "url": "git+https://github.com/pmssl/zotero-preview-enhancer.git"
   },
   "author": "jagaldol",
   "license": "AGPL-3.0-or-later",
