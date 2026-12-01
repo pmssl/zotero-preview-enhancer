@@ -1,7 +1,7 @@
-/* global document, MutationObserver */
+/* global document, MutationObserver, Zotero */
 
 (() => {
-  const ADDON_REF = "zoterocitepreviewresizer";
+  const ADDON_REF = "__addonRef__";
   const ROOT_ID = `${ADDON_REF}-prefs`;
   const DISABLE_PREVIEW_ID = `zotero-prefpane-${ADDON_REF}-disablePreview`;
   const RELATED_CONTROL_IDS = [
@@ -52,6 +52,26 @@
       updateRelatedControls,
     );
     disablePreview.addEventListener("synctopreference", updateRelatedControls);
+    const prefix = "__prefsPrefix__";
+    const status = root.querySelector("#zpe-pref-status");
+    const announce = (id) =>
+      document.l10n.setAttributes(status, `${ADDON_REF}-pref-${id}`);
+    root.querySelector("#zpe-clear-history").addEventListener("click", () => {
+      Zotero.Prefs.clear(`${prefix}.previewHistory`, true);
+      announce("history-cleared");
+    });
+    root
+      .querySelector("#zpe-restore-defaults")
+      .addEventListener("click", () => {
+        for (const control of root.querySelectorAll("[preference]")) {
+          const name = control.getAttribute("preference");
+          Zotero.Prefs.clear(
+            name.startsWith(prefix + ".") ? name : `${prefix}.${name}`,
+            true,
+          );
+        }
+        announce("defaults-restored");
+      });
     updateRelatedControls();
     return true;
   }

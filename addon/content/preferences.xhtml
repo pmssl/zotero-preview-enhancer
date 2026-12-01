@@ -17,7 +17,6 @@
   #__addonRef__-prefs .pref-footer { color: #9aa0a6; } }
 </html:style>
 <groupbox id="__addonRef__-prefs">
-  <!-- Only keep essential popup preferences (vertical layout) -->
   <checkbox
     id="zotero-prefpane-__addonRef__-disablePreview"
     data-l10n-id="pref-disable-preview"
@@ -59,13 +58,106 @@
     <html:input
       class="pref-number"
       type="number"
-      min="120"
+      min="180"
       step="10"
       id="zotero-prefpane-__addonRef__-popupHeight"
       preference="popupHeight"
     ></html:input>
   </hbox>
-  <!-- Minimal preferences: table removed -->
+  <checkbox
+    data-l10n-id="pref-enhancePreview"
+    preference="enhancePreview"
+    native="true"
+  />
+  <checkbox
+    data-l10n-id="pref-enablePan"
+    preference="enablePan"
+    native="true"
+  />
+  <checkbox
+    data-l10n-id="pref-wheelZoom"
+    preference="wheelZoom"
+    native="true"
+  />
+  <checkbox
+    data-l10n-id="pref-smartPosition"
+    preference="smartPosition"
+    native="true"
+  />
+  <checkbox
+    data-l10n-id="pref-rememberPreview"
+    preference="rememberPreview"
+    native="true"
+  />
+  <checkbox
+    data-l10n-id="pref-defaultPinned"
+    preference="defaultPinned"
+    native="true"
+  />
+  <checkbox
+    data-l10n-id="pref-showToolbar"
+    preference="showToolbar"
+    native="true"
+  />
+  <hbox class="pref-row" align="center"
+    ><html:label
+      class="pref-label"
+      for="zpe-pref-defaultZoom"
+      data-l10n-id="pref-defaultZoom"
+    ></html:label
+    ><html:input
+      type="number"
+      class="pref-number"
+      id="zpe-pref-defaultZoom"
+      preference="defaultZoom"
+      min="10"
+      max="400"
+      step="1"
+    ></html:input
+  ></hbox>
+  <hbox class="pref-row" align="center"
+    ><html:label
+      class="pref-label"
+      for="zpe-pref-figureAnchor"
+      data-l10n-id="pref-figureAnchor"
+    ></html:label
+    ><html:input
+      type="number"
+      class="pref-number"
+      id="zpe-pref-figureAnchor"
+      preference="figureAnchor"
+      min="0"
+      max="100"
+      step="1"
+    ></html:input
+  ></hbox>
+  <hbox class="pref-row" align="center"
+    ><html:label
+      class="pref-label"
+      for="zpe-pref-tableAnchor"
+      data-l10n-id="pref-tableAnchor"
+    ></html:label
+    ><html:input
+      type="number"
+      class="pref-number"
+      id="zpe-pref-tableAnchor"
+      preference="tableAnchor"
+      min="0"
+      max="100"
+      step="1"
+    ></html:input
+  ></hbox>
+  <hbox class="pref-row">
+    <html:button
+      id="zpe-clear-history"
+      data-l10n-id="pref-clear-history"
+    ></html:button>
+    <html:button
+      id="zpe-restore-defaults"
+      data-l10n-id="pref-restore-defaults"
+    ></html:button>
+    <html:span id="zpe-pref-status" role="status"></html:span>
+  </hbox>
   <hbox class="pref-row footer-row" align="center">
     <html:label
       class="pref-footer"

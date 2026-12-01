@@ -1,79 +1,52 @@
-# Zotero Cite Preview Resizer
+# Zotero Preview Enhancer
 
-![Zotero 7+](https://img.shields.io/badge/Zotero-7%2B-blue) ![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-brightgreen)
+[English](README.en.md) · [开发与验证记录](DEVELOPMENT.md) · [变更日志](CHANGELOG.md)
 
-![Zotero Cite Preview Resizer](assets/zotero-cite-preview-resizer.png)
+Zotero PDF 内部链接悬停预览插件。在预览里拖动、缩放或调整窗口大小，也可以把预览固定在当前阅读分屏内，继续滚动正文。
 
-Resize the hover preview that appears when you inspect citations inside the Zotero PDF reader. The plugin widens the default cite preview, keeps large figures readable, and lets you drag the corner to make the popup as big as you need.
+## 安装
 
-## Features
+1. 运行 `npm ci` 和 `npm run build`，或直接使用已构建的 `zotero-preview-enhancer-0.1.1.xpi`。
+2. 在 Zotero 中打开 **工具 → 插件**。
+3. 点击齿轮，选择 **从文件安装插件**，选中 XPI。按 Zotero 的提示操作。
+4. 打开一篇 PDF，悬停在有内部链接的图表编号或章节引用上。设置页位于 **设置 → PDF 悬停预览增强**。
 
-- Enlarged cite/annotation preview popups (default 800 x 500 px) so reference pages and figures are legible at a glance.
-- Drag-resizable preview window that saves manual sizes as the new default, with sensible min/max limits and scrollbars for oversized content.
-- Option to hide preview popups entirely.
-- Applies to every Zotero Reader tab (PDF, EPUB, snapshots) and updates automatically when new reader windows open.
-- Preferences pane to hide previews, keep the configured size fixed, or set your own default width and height.
-- Media-aware styling that keeps embedded images, figures, and SVGs stretched to the popup width without distortion.
-- English and Korean localization out of the box.
+## 使用
 
-## Compatibility
+| 操作                             | 效果                                                   |
+| -------------------------------- | ------------------------------------------------------ |
+| 按住鼠标左键拖动预览             | 浏览目标页的其他区域                                   |
+| 滚轮或 Shift + 滚轮              | 在预览内滚动                                           |
+| Ctrl + 滚轮，macOS 可用 ⌘ + 滚轮 | 以鼠标位置为中心缩放                                   |
+| −、+、1∶1                        | 缩小、放大、恢复到原生 PNG 的显示比例                  |
+| ▣、↔                             | 让当前页面预览适应窗口或宽度                           |
+| 右下角手柄                       | 调整窗口宽高。手柄获得焦点后可用方向键                 |
+| 图钉、× 或 Escape                | 固定或取消固定。用 × 或 Escape 关闭                    |
+| 固定后拖动工具栏左端的 ⠿         | 在当前阅读分屏内移动整个窗口。手柄获得焦点后可用方向键 |
+| ↺、⌫                             | 恢复默认视图，或清除本目标的记录并重置                 |
 
-The add-on targets Zotero 7 (Beta or newer). Earlier Zotero versions do not expose the reader APIs used to inject the popup styling.
+默认窗口为 800 × 600 CSS 像素，并受当前分屏边界约束。手动操作会自动记录当前链接目标的归一化中心、缩放和大小。关闭 «保持默认窗口尺寸设置» 时，调整窗口也更新全局默认宽高。设置页可关闭位置记忆、清除全部预览历史、调整图表定位比例，或恢复默认设置。界面提供简体中文、英文和韩文。
 
-## Installation
+## 兼容性与限制
 
-1. Download the latest `.xpi` package from the [Releases](https://github.com/jagaldol/zotero-cite-preview-resizer/releases) page.
-2. In Zotero, open `Tools > Plugins`.
+- 此版本通过 XPI 文件安装和更新。
+- 安装清单允许 Zotero 7.0–10.x。已在 Windows 上以 Zotero 10.0.8 运行无界面集成测试。旧版、macOS 和 Linux 的桌面交互待验收。
+- 插件复用 Zotero 生成的目标页 PNG。Reader 可能先裁掉页面外缘空白，适应页面针对实际预览图。放大受 PNG 清晰度限制。
+- 智能定位依据链接矩形内可提取的 PDF 文字。图链接优先看目标上方，表链接优先看下方，公式与未知类型居中。扫描件、缺少文字层或匹配不可靠时使用原生目标定位。智能定位是图注附近的启发式取景。
+- 预览历史保存在当前 Zotero 配置中，最多 300 条。多个链接指向同一精确目标时共用记录。文档指纹或目标坐标缺失时本次预览仍可操作。
+- 上游的窗口尺寸、记忆默认尺寸和隐藏预览功能仍适用于其原有弹窗。增强交互针对有原生页面 PNG 的 PDF 内部链接。
 
-   ![Open Tools ▸ Plugins menu](assets/tool-plugins.png)
+## 构建
 
-3. Click the gear button ▸ `Install Plugin From File...` and choose the downloaded `.xpi`.
-
-   ![Select Install Plugin From File in the Plugins Manager](assets/install-plugin-from-file.png)
-
-4. Restart Zotero if prompted. The plugin will enable itself automatically.
-
-## Usage
-
-1. Open a PDF (or other reader-supported item) inside Zotero.
-2. Hover over an in-text citation, note link, or reference marker to display the preview popup.
-3. Drag the lower-right corner to resize. By default, the new popup size is saved back to the width and height preferences.
-4. To make manual resizing temporary, enable the fixed-size preference described below.
-
-## Preferences
-
-Find the "Preview Resizer" pane under `Edit > Preferences` (Windows/Linux) or `Zotero > Preferences` (macOS).
-
-![Preview Resizer preference pane with disable preview, fixed-size, width, and height settings](assets/preferences.png)
-
-- **Disable preview popups:** Hide citation preview popups.
-- **Keep configured popup size fixed:** When off, dragging a popup corner updates the width and height settings automatically. When on, manual resizing only affects the current popup.
-- **Popup width (px):** Starting width for every preview popup.
-- **Popup height (px):** Starting height for every preview popup.
-
-Changes apply to open reader tabs and future previews. When preview popups are disabled, the size controls are disabled as well because they no longer affect the reader.
-
-## Development
-
-This repository uses the [zotero-plugin-toolkit](https://github.com/windingwind/zotero-plugin-toolkit) scaffold.
+使用 Node.js 24 和 npm。正式 XPI 位于 `.scaffold/build/zotero-preview-enhancer-0.1.1.xpi`。
 
 ```sh
-npm install
-npm run start    # Launches a Zotero dev profile with hot reload
-npm run build    # Produces the distributable add-on and runs type checks
-npm test         # Executes scaffold integration tests
+npm ci
+npm run test:unit
 npm run lint:check
+npm run build
 ```
 
-The default development profile requires Zotero 7 Beta to be installed locally. See `zotero-plugin.config.ts` for profile options and bundle paths.
+`npm test` 运行 Zotero 集成测试。指定可执行文件与无界面运行方式参见 [开发与验证记录](DEVELOPMENT.md)。
 
-## Support & Feedback
-
-- Report bugs or request features via [GitHub Issues](https://github.com/jagaldol/zotero-cite-preview-resizer/issues).
-- Pull requests are welcome; please run `npm run lint:check` before submitting.
-
-## License
-
-This project is distributed under the terms of the [GNU AGPL v3 or later](LICENSE).
-
-Credits to the Zotero team and the zotero-plugin-toolkit authors for their excellent developer tooling.
+本地派生自 jagaldol 的 [Zotero Cite Preview Resizer](https://github.com/jagaldol/zotero-cite-preview-resizer)，许可证为 [GNU AGPL v3 或更高版本](LICENSE)。

@@ -1,4 +1,5 @@
 import { config } from "../../package.json";
+import { watchPreviews } from "./preview/manager";
 import { getPref, setPref } from "../utils/prefs";
 
 type PluginPrefKey = Parameters<typeof getPref>[0];
@@ -8,14 +9,17 @@ const POPUP_PREF_KEYS: PluginPrefKey[] = [
   "lockPopupSize",
   "popupWidth",
   "popupHeight",
+  "enhancePreview",
+  "enablePan",
+  "showToolbar",
 ];
 const DEFAULT_POPUP_WIDTH = 800;
-const DEFAULT_POPUP_HEIGHT = 500;
+const DEFAULT_POPUP_HEIGHT = 600;
 const MIN_POPUP_WIDTH = 240;
-const MIN_POPUP_HEIGHT = 120;
-const STYLE_ID = "__addon_popup_style";
-const DISABLE_PREVIEW_ATTR = "data-addon-disable-preview";
-const MANAGED_POPUP_ATTR = "data-addon-popup-sized";
+const MIN_POPUP_HEIGHT = 180;
+const STYLE_ID = "zpe-fallback-popup-style";
+const DISABLE_PREVIEW_ATTR = "data-zpe-disable-preview";
+const MANAGED_POPUP_ATTR = "data-zpe-popup-sized";
 const RESIZE_HANDLE_HITBOX = 18;
 const SIZE_CHANGE_TOLERANCE = 2;
 
@@ -39,8 +43,8 @@ const POPUP_CSS = `
 }
 
 .view-popup.preview-popup {
-  width: var(--addon-popup-width, ${DEFAULT_POPUP_WIDTH}px);
-  height: var(--addon-popup-height, ${DEFAULT_POPUP_HEIGHT}px);
+  width: var(--zpe-popup-width, ${DEFAULT_POPUP_WIDTH}px);
+  height: var(--zpe-popup-height, ${DEFAULT_POPUP_HEIGHT}px);
   resize: both;
   max-width: 95vw;
   max-height: 95vh;
@@ -110,6 +114,8 @@ const POPUP_CSS = `
 `;
 
 const readerDocs = new Set<Document>();
+const enhanced = new Map<Document, ReturnType<typeof watchPreviews>>();
+const pageHides = new Map<Document, () => void>();
 const popupWatchers = new Map<Document, PopupWatcher>();
 const prefObserverIDs: symbol[] = [];
 let readerToolbarHandler:
@@ -117,9 +123,18 @@ let readerToolbarHandler:
 
 export function registerReaderPopupStyle() {
   if (!readerToolbarHandler) {
-    readerToolbarHandler = ({ doc }) => {
-      readerDocs.add(doc);
-      applyPopupPrefs(doc);
+    readerToolbarHandler = ({ doc, reader }) => {
+      // Use the chrome-side DOM wrapper when calling WebIDL APIs from the plugin sandbox.
+      const readerDoc = reader._iframeWindow?.document ?? doc;
+      try {
+        registerDocument(readerDoc, reader);
+        applyPopupPrefs(readerDoc);
+      } catch (error) {
+        forgetReaderDoc(readerDoc);
+        Zotero.logError(
+          error instanceof Error ? error : new Error(String(error)),
+        );
+      }
     };
     Zotero.Reader.registerEventListener(
       "renderToolbar",
@@ -156,11 +171,7 @@ export function unregisterReaderPopupStyle() {
     readerToolbarHandler = undefined;
   }
 
-  for (const [doc, watcher] of popupWatchers) {
-    unregisterPopupWatcher(doc, watcher);
-  }
-  popupWatchers.clear();
-  readerDocs.clear();
+  for (const doc of readerDocs) forgetReaderDoc(doc);
 }
 
 function applyPrefsToReaders() {
@@ -175,7 +186,7 @@ function applyPrefsToReaders() {
     try {
       applyPopupPrefs(doc);
     } catch (e) {
-      readerDocs.delete(doc);
+      forgetReaderDoc(doc);
       Zotero.debug?.(`Failed to refresh popup style: ${e}`);
     }
   }
@@ -191,8 +202,8 @@ function applyPopupPrefs(doc: Document) {
   observePopupChanges(doc);
 
   const { width, height } = getPopupDimensions();
-  root.style.setProperty("--addon-popup-width", `${width}px`);
-  root.style.setProperty("--addon-popup-height", `${height}px`);
+  root.style.setProperty("--zpe-popup-width", `${width}px`);
+  root.style.setProperty("--zpe-popup-height", `${height}px`);
 
   if (getPref("disablePreview")) {
     root.setAttribute(DISABLE_PREVIEW_ATTR, "true");
@@ -201,6 +212,7 @@ function applyPopupPrefs(doc: Document) {
   }
 
   syncPopupElements(doc, true);
+  enhanced.get(doc)?.refresh();
 }
 
 function ensurePopupStyle(doc: Document) {
@@ -227,9 +239,23 @@ function collectOpenReaderDocs() {
   for (const reader of Zotero.Reader._readers ?? []) {
     const doc = reader._iframeWindow?.document;
     if (doc && isUsableDocument(doc)) {
-      readerDocs.add(doc);
+      registerDocument(doc, reader);
     }
   }
+}
+
+function registerDocument(
+  doc: Document,
+  reader: Parameters<
+    _ZoteroTypes.Reader.EventHandler<"renderToolbar">
+  >[0]["reader"],
+) {
+  if (readerDocs.has(doc) || !isUsableDocument(doc)) return;
+  const hide = () => forgetReaderDoc(doc);
+  doc.defaultView?.addEventListener("pagehide", hide);
+  pageHides.set(doc, hide);
+  readerDocs.add(doc);
+  if (reader.type === "pdf") enhanced.set(doc, watchPreviews(doc, reader));
 }
 
 function observePopupChanges(doc: Document) {
@@ -404,12 +430,29 @@ function containsPreviewPopup(node: Element) {
 }
 
 function forgetReaderDoc(doc: Document) {
+  enhanced.get(doc)?.dispose();
+  enhanced.delete(doc);
+  const hide = pageHides.get(doc);
+  if (hide) doc.defaultView?.removeEventListener("pagehide", hide);
+  pageHides.delete(doc);
   const watcher = popupWatchers.get(doc);
   if (watcher) {
     unregisterPopupWatcher(doc, watcher);
   }
   popupWatchers.delete(doc);
   readerDocs.delete(doc);
+  doc.getElementById(STYLE_ID)?.remove();
+  doc.documentElement?.removeAttribute(DISABLE_PREVIEW_ATTR);
+  const root = doc.documentElement as HTMLElement | null;
+  root?.style.removeProperty("--zpe-popup-width");
+  root?.style.removeProperty("--zpe-popup-height");
+  for (const element of doc.querySelectorAll(
+    `[${MANAGED_POPUP_ATTR}]`,
+  ) as NodeListOf<HTMLElement>) {
+    element.style.removeProperty("width");
+    element.style.removeProperty("height");
+    element.removeAttribute(MANAGED_POPUP_ATTR);
+  }
 }
 
 function getPopupDimensions() {

@@ -7,19 +7,15 @@ export default defineConfig({
   name: pkg.config.addonName,
   id: pkg.config.addonID,
   namespace: pkg.config.addonRef,
-  updateURL: `https://github.com/{{owner}}/{{repo}}/releases/download/release/${
-    pkg.version.includes("-") ? "update-beta.json" : "update.json"
-  }`,
-  xpiDownloadLink:
-    "https://github.com/{{owner}}/{{repo}}/releases/download/v{{version}}/{{xpiName}}.xpi",
-
+  xpiName: `${pkg.name}-${pkg.version}`,
+  xpiDownloadLink: "https://zotero-preview-enhancer.invalid/{{xpiName}}.xpi",
   build: {
-    assets: ["addon/**/*.*"],
+    assets: ["addon/**/*.*", "LICENSE"],
+    makeManifest: { enable: false },
     define: {
       ...pkg.config,
       author: pkg.author,
       description: pkg.description,
-      homepage: pkg.homepage,
       buildVersion: pkg.version,
       buildTime: "{{buildTime}}",
     },

@@ -11,6 +11,17 @@ declare namespace _ZoteroTypes {
       "lockPopupSize": boolean;
       "popupWidth": number;
       "popupHeight": number;
+      "enhancePreview": boolean;
+      "enablePan": boolean;
+      "wheelZoom": boolean;
+      "smartPosition": boolean;
+      "rememberPreview": boolean;
+      "defaultPinned": boolean;
+      "showToolbar": boolean;
+      "defaultZoom": number;
+      "figureAnchor": number;
+      "tableAnchor": number;
+      "previewHistory": string;
     };
   }
 }
